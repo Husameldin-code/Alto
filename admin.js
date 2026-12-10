@@ -44,6 +44,31 @@ async function verifyAdmin(user){
   if(error) throw error;
   if(!data) throw new Error("This account is not authorized for ALTO administration.");
 }
+function showRecovery(){
+  $("loginPanel").classList.add("hidden");
+  $("dashboard").classList.add("hidden");
+  $("recoveryPanel").classList.remove("hidden");
+  $("logout").classList.add("hidden");
+}
+$("recoveryForm").addEventListener("submit",async e=>{
+  e.preventDefault(); clearMessage("recoveryStatus");
+  const password=$("newPassword").value;
+  if(password.length<8){message("recoveryStatus","Use at least 8 characters.",true);return}
+  $("recoveryButton").disabled=true;
+  try{
+    const {error}=await supabase.auth.updateUser({password});
+    if(error) throw error;
+    $("recoveryForm").classList.add("hidden");
+    message("recoveryStatus","Password updated successfully. You can now sign in.");
+    history.replaceState(null,"",location.pathname);
+    setTimeout(()=>location.reload(),1800);
+  }catch(err){message("recoveryStatus",err.message,true)}
+  finally{$("recoveryButton").disabled=false}
+});
+supabase.auth.onAuthStateChange((event)=>{
+  if(event==="PASSWORD_RECOVERY") showRecovery();
+  if(event==="SIGNED_OUT"){ $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("recoveryPanel").classList.add("hidden");$("logout").classList.add("hidden");$("userLabel").textContent="" }
+});
 function enter(user){
   $("loginPanel").classList.add("hidden"); $("dashboard").classList.remove("hidden");
   $("logout").classList.remove("hidden"); $("userLabel").textContent=user.email||"";
@@ -105,5 +130,5 @@ $("uploadImage").addEventListener("click",async()=>{
   }catch(e){message("imageStatus",e.message,true)}
   finally{$("uploadImage").disabled=false}
 });
-supabase.auth.getSession().then(({data,error})=>{if(error){message("loginStatus",error.message,true);return}if(data.session)startSession(data.session)});
-supabase.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_OUT"){ $("dashboard").classList.add("hidden");$("loginPanel").classList.remove("hidden");$("logout").classList.add("hidden");$("userLabel").textContent="" }});
+supabase.auth.getSession().then(({data,error})=>{if(error){message("loginStatus",error.message,true);return}if(new URLSearchParams(location.search).get("recovery")==="1"){showRecovery();return}if(data.session)startSession(data.session)});
+
