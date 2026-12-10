@@ -196,5 +196,6 @@ fetch("content.json",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(c=>{if
   if(CATS[u.cat]||u.cat=="Seeds")p.cat=u.cat;if(typeof u.photo=="string"&&u.photo.startsWith("data:image/"))p.photo=u.photo});render()}).catch(()=>{});
 addEventListener("hashchange",render);render();
 </script>
+<script type="module" src="./cms.js"></script>
 </body>
 </html>
