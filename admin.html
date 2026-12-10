@@ -21,6 +21,11 @@
 <button id="loginButton" type="submit">Sign in securely</button>
 </form><div id="loginStatus" class="status hidden" role="status"></div>
 </section>
+<section id="recoveryPanel" class="panel hidden">
+<h1>Set a new password</h1><p class="muted">Choose a new password for your ALTO administrator account.</p>
+<form id="recoveryForm"><div class="field"><label for="newPassword">New password</label><input id="newPassword" type="password" autocomplete="new-password" minlength="8" required></div><button id="recoveryButton" type="submit">Update password</button></form>
+<div id="recoveryStatus" class="status hidden" role="status"></div>
+</section>
 <section id="dashboard" class="hidden">
 <div class="panel"><div class="row" style="justify-content:space-between"><div><h1>Website content</h1><p class="muted">Edit ALTO website content as structured JSON. Save drafts and publish changes when ready.</p></div><span class="pill">ALTO ADMIN</span></div>
 <div class="tools"><label for="sectionSelect">Content section</label><select id="sectionSelect"></select><span id="publishState" class="pill">Published</span></div>
