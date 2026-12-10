@@ -81,9 +81,10 @@ async function save(publish){
         : await supabase.from("alto_site_content").insert({section_key:current,content:{},is_published:false,...payload});
     }
     if(result.error) throw result.error;
+    const savedKey=current;
     await loadSections();
-    $("sectionSelect").value=current;
-    showRecord(current);
+    $("sectionSelect").value=savedKey;
+    showRecord(savedKey);
     message("editorStatus",publish?"Changes saved and published.":"Draft saved privately. The public website remains unchanged.");
   }catch(e){message("editorStatus",e.message,true)}
 }
