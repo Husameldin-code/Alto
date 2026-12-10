@@ -26,13 +26,13 @@ function parseEditor(){try{return JSON.parse($("jsonEditor").value)}catch(e){thr
 function showRecord(key){
   current=key;
   const record=records.get(key);
-  $("jsonEditor").value=JSON.stringify(record?.content ?? {},null,2);
+  $("jsonEditor").value=JSON.stringify(record?.draft_content ?? record?.content ?? {},null,2);
   $("publishState").textContent=record?.is_published?"Published":"Draft";
   $("publishState").style.background=record?.is_published?"#e8efe9":"#f7eddb";
   clearMessage("editorStatus");
 }
 async function loadSections(){
-  const {data,error}=await supabase.from("alto_site_content").select("section_key,content,is_published,updated_at").order("section_key");
+  const {data,error}=await supabase.from("alto_site_content").select("section_key,content,draft_content,is_published,updated_at").order("section_key");
   if(error) throw error;
   records=new Map((data||[]).map(x=>[x.section_key,x]));
   $("sectionSelect").innerHTML=sections.map(([key,label])=>'<option value="'+key+'">'+label+'</option>').join("");
@@ -67,13 +67,24 @@ $("reload").addEventListener("click",async()=>{try{await loadSections();message(
 async function save(publish){
   try{
     const content=parseEditor();
-    const {error}=await supabase.from("alto_site_content").upsert({
-      section_key:current,content,is_published:publish,updated_at:new Date().toISOString()
-    },{onConflict:"section_key"});
-    if(error) throw error;
-    records.set(current,{...(records.get(current)||{}),section_key:current,content,is_published:publish});
-    $("publishState").textContent=publish?"Published":"Draft";
-    message("editorStatus",publish?"Changes saved and published.":"Draft saved. It is not public yet.");
+    const existing=records.get(current);
+    let result;
+    if(publish){
+      const payload={content,draft_content:null,is_published:true,updated_at:new Date().toISOString()};
+      result=existing
+        ? await supabase.from("alto_site_content").update(payload).eq("section_key",current)
+        : await supabase.from("alto_site_content").insert({section_key:current,...payload});
+    }else{
+      const payload={draft_content:content,updated_at:new Date().toISOString()};
+      result=existing
+        ? await supabase.from("alto_site_content").update(payload).eq("section_key",current)
+        : await supabase.from("alto_site_content").insert({section_key:current,content:{},is_published:false,...payload});
+    }
+    if(result.error) throw result.error;
+    await loadSections();
+    $("sectionSelect").value=current;
+    showRecord(current);
+    message("editorStatus",publish?"Changes saved and published.":"Draft saved privately. The public website remains unchanged.");
   }catch(e){message("editorStatus",e.message,true)}
 }
 $("saveDraft").addEventListener("click",()=>save(false));
