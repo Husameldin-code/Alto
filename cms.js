@@ -3,8 +3,14 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const supabase = createClient(
   "https://infgtdsdjfxuigptlysz.supabase.co",
   "sb_publishable_exAznldYhzQ66Nkif2Ukyg_aoBusFN7",
-  { auth: { persistSession: false, autoRefreshToken: false } }
+  { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } }
 );
+
+supabase.auth.onAuthStateChange((event) => {
+  if (event === "PASSWORD_RECOVERY") {
+    window.location.replace("/admin.html?recovery=1");
+  }
+});
 
 const byId = (id) => document.getElementById(id);
 let content = {};
