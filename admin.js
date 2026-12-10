@@ -78,6 +78,21 @@ async function startSession(session){
   try{await verifyAdmin(session.user);enter(session.user);await loadSections()}
   catch(e){await supabase.auth.signOut();$("loginPanel").classList.remove("hidden");$("dashboard").classList.add("hidden");message("loginStatus",e.message,true)}
 }
+$("forgotPassword").addEventListener("click",async e=>{
+  e.preventDefault(); clearMessage("loginStatus");
+  const email=$("email").value.trim();
+  if(!email){message("loginStatus","Enter your email address first.",true);$("email").focus();return}
+  $("forgotPassword").textContent="Sending recovery email...";
+  $("forgotPassword").style.pointerEvents="none";
+  try{
+    const {error}=await supabase.auth.resetPasswordForEmail(email,{
+      redirectTo:location.origin+"/admin.html?recovery=1"
+    });
+    if(error) throw error;
+    message("loginStatus","If this email belongs to an ALTO administrator, a password recovery link has been sent. Check your inbox and spam folder.");
+  }catch(err){message("loginStatus",err.message,true)}
+  finally{$("forgotPassword").textContent="Forgot password?";$("forgotPassword").style.pointerEvents=""}
+});
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault(); clearMessage("loginStatus"); $("loginButton").disabled=true;
   try{
