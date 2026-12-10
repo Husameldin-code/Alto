@@ -86,6 +86,7 @@ function applyServices() {
     safeText(cards[i].querySelector("h3"), item.title);
     safeText(cards[i].querySelector("p"), item.description);
   });
+  applyProcess();
 }
 
 function applyProducts() {
@@ -94,9 +95,15 @@ function applyProducts() {
   setPageIntro("products");
   safeText(document.querySelector("#app .note"), data.intro);
   const items = data.items || [];
+  const aliases = {
+    "Lentils & Chickpeas": ["Lentils", "Chickpeas"],
+    "Gum Arabic & Hibiscus": ["Gum Arabic", "Hibiscus"],
+    "Egyptian Food Products": ["Other Egyptian Food Products", "Tahini", "Sesame Oil", "Peanut Butter"]
+  };
   document.querySelectorAll("#app details").forEach(detail => {
     const title = detail.querySelector("summary")?.childNodes?.[0]?.textContent?.trim();
-    const item = items.find(x => x.title && title && x.title.toLowerCase() === title.toLowerCase());
+    const item = items.find(x => [x.title, ...(aliases[x.title] || [])]
+      .some(name => name && title && name.toLowerCase() === title.toLowerCase()));
     if (item) safeText(detail.querySelector(".db p"), item.description);
   });
 }
@@ -123,6 +130,15 @@ function applyOrigins() {
   });
   const note = document.querySelector("#app .note");
   safeText(note, data.note);
+  if (data.note && !note) {
+    const grid = document.querySelector("#app .s .w.split > .grid");
+    if (grid) {
+      const p = document.createElement("p");
+      p.className = "note";
+      p.textContent = data.note;
+      grid.appendChild(p);
+    }
+  }
 }
 
 function applyQuality() {
@@ -150,6 +166,19 @@ function applyContact() {
   });
   const linkedin = document.querySelector('#app a[href*="linkedin.com"]');
   if (linkedin && data.linkedin) linkedin.href = data.linkedin;
+  const contactIntro = document.querySelector("#app .s .w.split > div");
+  if (contactIntro && (data.email || data.sales_email)) {
+    const email = data.sales_email || data.email;
+    let emailLink = contactIntro.querySelector('a[data-alto-email="true"]');
+    if (!emailLink) {
+      emailLink = document.createElement("a");
+      emailLink.dataset.altoEmail = "true";
+      const p = contactIntro.querySelector("p");
+      if (p) { p.appendChild(document.createElement("br")); p.appendChild(emailLink); }
+    }
+    emailLink.href = "mailto:" + email;
+    emailLink.textContent = email;
+  }
 }
 
 function applyFooter() {
